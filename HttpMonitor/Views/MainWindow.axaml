@@ -1,0 +1,49 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:HttpMonitor.ViewModels"
+        xmlns:local="using:HttpMonitor.Views"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="1400" d:DesignHeight="900"
+        x:Class="HttpMonitor.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="HTTP Monitor"
+        WindowStartupLocation="CenterScreen"
+        Width="1400"
+        Height="900"
+        Background="#F5F5F5">
+
+    <Design.DataContext>
+        <vm:MainWindowViewModel/>
+    </Design.DataContext>
+
+    <Grid RowDefinitions="Auto,*">
+        <!-- Header Banner -->
+        <Border Grid.Row="0" Background="#2196F3" Padding="20" Height="70">
+            <TextBlock Text="HTTP Request Monitor" 
+                      FontSize="28" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
+        </Border>
+
+        <!-- Main TabControl with Custom Appearance -->
+        <TabControl Grid.Row="1" Margin="0" Background="#FFFFFF">
+            <TabItem Padding="0">
+                <TabItem.Header>
+                    <Border Background="#4CAF50" Padding="15,8" CornerRadius="4,4,0,0">
+                        <TextBlock Text="📊 Server Mode" FontSize="13" FontWeight="Bold" Foreground="White"/>
+                    </Border>
+                </TabItem.Header>
+                <local:ServerView DataContext="{Binding ServerViewModel}"/>
+            </TabItem>
+            <TabItem Padding="0">
+                <TabItem.Header>
+                    <Border Background="#2196F3" Padding="15,8" CornerRadius="4,4,0,0">
+                        <TextBlock Text="🔗 Client Mode" FontSize="13" FontWeight="Bold" Foreground="White"/>
+                    </Border>
+                </TabItem.Header>
+                <local:ClientView DataContext="{Binding ClientViewModel}"/>
+            </TabItem>
+        </TabControl>
+    </Grid>
+
+</Window>

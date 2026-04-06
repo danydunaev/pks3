@@ -1,0 +1,82 @@
+# Build results
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+[Ww][Ii][Nn]32/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+# Visual Studio cache/options
+.vs/
+.vscode/
+
+# Visual Studio user-specific files
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# User-specific files
+*.rvt
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+.nuget/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+*.swp
+*.swo
+*~
+
+# IDE
+.idea/
+.idea_modules/
+*.iml
+*.iws
+*.ipr
+.project
+.classpath
+.c9/
+
+# Rider
+.rider/
+riderModule.iml
+*.sln.iml
+
+# C# files
+*.csproj.user
+*.csproj.VisualState.xml
+
+# Build logs
+*.log
+
+# Misc
+.sass-cache/
+node_modules/
+dist/
+tmp/
+temp/
+
+# Runtime files
+*.exe
+*.so
+*.dylib
+
+# Application specific
+logs/
+saved_logs/
+*.txt

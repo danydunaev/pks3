@@ -1,0 +1,106 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HttpMonitor.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1400" d:DesignHeight="900"
+             x:Class="HttpMonitor.Views.ClientView"
+             x:DataType="vm:ClientViewModel"
+             Background="#F5F5F5">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="0">
+            <!-- Request Panel -->
+            <Border Background="#2196F3" Padding="15" BorderThickness="0,0,0,2" BorderBrush="#1565C0">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Send HTTP Requests" FontSize="16" FontWeight="Bold" Foreground="White"/>
+                    
+                    <!-- URL -->
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                        <TextBlock Grid.Column="0" Text="URL:" Foreground="White" FontWeight="Bold" VerticalAlignment="Center"/>
+                        <TextBox Grid.Column="1" Text="{Binding Url}" 
+                                Watermark="http://localhost:8080" Foreground="#1a1a1a" Background="White" Padding="8"/>
+                    </Grid>
+                    
+                    <!-- Method -->
+                    <Grid ColumnDefinitions="Auto,150,*" ColumnSpacing="10">
+                        <TextBlock Grid.Column="0" Text="Method:" Foreground="White" FontWeight="Bold" VerticalAlignment="Center"/>
+                        <ComboBox Grid.Column="1" SelectedItem="{Binding Method}" ItemsSource="{Binding Methods}" Background="White" Foreground="#1a1a1a" CornerRadius="4"/>
+                    </Grid>
+                    
+                    <!-- Body -->
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="Request Body (JSON):" Foreground="White" FontWeight="Bold" FontSize="12"/>
+                        <TextBox Text="{Binding RequestBody}" 
+                                AcceptsReturn="True" TextWrapping="Wrap" Height="60"
+                                Watermark="Example: {message: Hello}" Foreground="#1a1a1a" Background="White" Padding="8" FontFamily="Menlo" FontSize="10"/>
+                    </StackPanel>
+                    
+                    <!-- Send Button -->
+                    <Button Content="🚀 SEND REQUEST" Command="{Binding SendRequestCommand}" 
+                           Padding="20,12" Background="#00BCD4" Foreground="White" FontWeight="Bold" Height="40" FontSize="13" IsEnabled="{Binding !IsLoading}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Content Area -->
+            <Grid ColumnDefinitions="*,*" RowDefinitions="*,Auto" Margin="10" ColumnSpacing="10" RowSpacing="10">
+                <!-- Left: Response -->
+                <Border Grid.Row="0" Grid.Column="0" Background="White" BorderThickness="1" BorderBrush="#CCCCCC">
+                    <Grid RowDefinitions="Auto,*">
+                        <Border Grid.Row="0" Background="#4CAF50" Padding="12">
+                            <TextBlock Text="✅ Response" FontSize="13" FontWeight="Bold" Foreground="White"/>
+                        </Border>
+                        <TextBox Grid.Row="1" Text="{Binding Response}" 
+                                AcceptsReturn="True" IsReadOnly="True" TextWrapping="NoWrap"
+                                Background="#FFFFFF" Foreground="#1a1a1a" FontFamily="Menlo" FontSize="10" Padding="10"/>
+                    </Grid>
+                </Border>
+
+                <!-- Right: Logs -->
+                <Border Grid.Row="0" Grid.Column="1" Background="White" BorderThickness="1" BorderBrush="#CCCCCC">
+                    <Grid RowDefinitions="Auto,*">
+                        <Border Grid.Row="0" Background="#FF9800" Padding="12">
+                            <TextBlock Text="📝 Activity Log" FontSize="13" FontWeight="Bold" Foreground="White"/>
+                        </Border>
+                        <TextBox Grid.Row="1" Text="{Binding Logs}" 
+                                AcceptsReturn="True" IsReadOnly="True" TextWrapping="Wrap"
+                                Background="#FFFFFF" Foreground="#1a1a1a" FontFamily="Menlo" FontSize="10" Padding="10"/>
+                    </Grid>
+                </Border>
+
+                <!-- History Header -->
+                <Border Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Background="#1976D2" Padding="12">
+                    <TextBlock Text="📊 Request History" FontSize="13" FontWeight="Bold" Foreground="White"/>
+                </Border>
+            </Grid>
+
+            <!-- History Table -->
+            <Border Background="White" BorderThickness="1" BorderBrush="#CCCCCC" Margin="10,0,10,10">
+                <ListBox ItemsSource="{Binding RequestLogs}" 
+                        Background="#FFFFFF" Foreground="#1a1a1a" MinHeight="150">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="#F5F5F5" Margin="0,2" Padding="10" CornerRadius="2">
+                                <StackPanel Spacing="3">
+                                    <TextBlock Text="{Binding Timestamp, StringFormat='Time: {0:HH:mm:ss.fff}'}" FontSize="10" Foreground="#666"/>
+                                    <TextBlock Text="{Binding Method, StringFormat='Method: {0}'}" FontSize="10" Foreground="#1a1a1a" FontWeight="Bold"/>
+                                    <TextBlock Text="{Binding Url, StringFormat='URL: {0}'}" FontSize="9" Foreground="#008000"/>
+                                    <TextBlock Text="{Binding StatusCode, StringFormat='Status: {0}'}" FontSize="10" Foreground="#1a1a1a"/>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Border>
+
+            <!-- Footer Buttons -->
+            <StackPanel Orientation="Horizontal" Spacing="10" Margin="10" Background="#F0F0F0">
+                <Button Content="🗑 CLEAR RESPONSE" Command="{Binding ClearResponseCommand}" 
+                       Padding="12,8" Background="#FF9800" Foreground="White" FontWeight="Bold"/>
+                <Button Content="🗑 CLEAR LOGS" Command="{Binding ClearLogsCommand}" 
+                       Padding="12,8" Background="#FF9800" Foreground="White" FontWeight="Bold"/>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+
+</UserControl>

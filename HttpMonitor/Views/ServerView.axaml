@@ -1,0 +1,178 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HttpMonitor.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1400" d:DesignHeight="900"
+             x:Class="HttpMonitor.Views.ServerView"
+             x:DataType="vm:ServerViewModel"
+             Background="#F5F5F5">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="0">
+            <!-- Control Panel -->
+            <Border Background="#4CAF50" Padding="15" BorderThickness="0,0,0,2" BorderBrush="#45a049">
+                <StackPanel Spacing="12">
+                <TextBlock Text="Server Configuration" FontSize="16" FontWeight="Bold" Foreground="White"/>
+                
+                <Grid ColumnDefinitions="Auto,120,*" ColumnSpacing="10">
+                    <TextBlock Grid.Column="0" Text="Port:" Foreground="White" FontWeight="Bold" VerticalAlignment="Center"/>
+                    <NumericUpDown Grid.Column="1" Value="{Binding Port}" Minimum="1024" Maximum="65535" 
+                                  Background="White" Foreground="#1a1a1a"/>
+                </Grid>
+                
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Button Content="▶ START SERVER" 
+                           Command="{Binding StartServerCommand}" 
+                           IsEnabled="{Binding !IsServerRunning}"
+                           Padding="15,10" Background="#2E7D32" Foreground="White" FontWeight="Bold"/>
+                    
+                    <Button Content="⏹ STOP SERVER" 
+                           Command="{Binding StopServerCommand}" 
+                           IsEnabled="{Binding IsServerRunning}"
+                           Padding="15,10" Background="#C62828" Foreground="White" FontWeight="Bold"/>
+                    
+                    <TextBlock Text="Status: READY" Foreground="White" FontWeight="Bold" VerticalAlignment="Center" Margin="20,0,0,0"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Content Area -->
+        <Grid ColumnDefinitions="*" RowDefinitions="Auto,Auto,*" Margin="10" ColumnSpacing="15" RowSpacing="10">
+            <!-- Statistics Panel -->
+            <Border Grid.Row="0" Background="#F0F4F8" BorderThickness="1" BorderBrush="#CCCCCC">
+                <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="15" Margin="15">
+                    <StackPanel Grid.Column="0" Spacing="3">
+                        <TextBlock Text="Total Requests" FontSize="11" Foreground="#666" FontWeight="Bold"/>
+                        <TextBlock Text="{Binding TotalRequests}" FontSize="20" Foreground="#1976D2" FontWeight="Bold"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="3">
+                        <TextBlock Text="GET Requests" FontSize="11" Foreground="#666" FontWeight="Bold"/>
+                        <TextBlock Text="{Binding GetRequests}" FontSize="20" Foreground="#4CAF50" FontWeight="Bold"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="3">
+                        <TextBlock Text="POST Requests" FontSize="11" Foreground="#666" FontWeight="Bold"/>
+                        <TextBlock Text="{Binding PostRequests}" FontSize="20" Foreground="#FF9800" FontWeight="Bold"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="3" Spacing="3">
+                        <TextBlock Text="Avg Response Time (ms)" FontSize="11" Foreground="#666" FontWeight="Bold"/>
+                        <TextBlock Text="{Binding AverageResponseTime, StringFormat='0.##'}" FontSize="20" Foreground="#F44336" FontWeight="Bold"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Filters Panel -->
+            <Border Grid.Row="1" Background="White" BorderThickness="1" BorderBrush="#CCCCCC">
+                <Grid ColumnDefinitions="Auto,150,Auto,150,*" ColumnSpacing="10" Margin="10" RowSpacing="10">
+                    <TextBlock Grid.Column="0" Text="Filter by Method:" Foreground="#1a1a1a" FontWeight="Bold" VerticalAlignment="Center"/>
+                    <ComboBox Grid.Column="1" SelectedItem="{Binding SelectedFilter}" ItemsSource="{Binding FilterOptions}" Background="White" Foreground="#1a1a1a"/>
+                    
+                    <TextBlock Grid.Column="2" Text="Filter by Status:" Foreground="#1a1a1a" FontWeight="Bold" VerticalAlignment="Center"/>
+                    <ComboBox Grid.Column="3" SelectedItem="{Binding SelectedStatusFilter}" ItemsSource="{Binding StatusFilterOptions}" Background="White" Foreground="#1a1a1a"/>
+                </Grid>
+            </Border>
+
+            <!-- Chart -->
+            <Border Grid.Row="2" Background="White" BorderThickness="1" BorderBrush="#CCCCCC">
+                <Grid RowDefinitions="Auto,*">
+                    <Border Grid.Row="0" Background="#1976D2" Padding="12">
+                        <TextBlock Text="📈 Request Load (Last 10 mins)" FontSize="13" FontWeight="Bold" Foreground="White"/>
+                    </Border>
+                    <Border Grid.Row="1" Background="#FAFAFA" BorderThickness="1" BorderBrush="#E0E0E0" Padding="10">
+                        <ItemsControl x:Name="ChartBars" ItemsSource="{Binding ChartData}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Bottom" Height="200"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Spacing="5" VerticalAlignment="Bottom" Width="30">
+                                        <Border Height="{Binding BarHeight}" Background="#2196F3" CornerRadius="2" VerticalAlignment="Bottom"/>
+                                        <TextBlock Text="{Binding Label}" FontSize="9" Foreground="#666" TextAlignment="Center" Margin="0,2,0,0"/>
+                                        <TextBlock Text="{Binding Value}" FontSize="8" Foreground="#1976D2" TextAlignment="Center" FontWeight="Bold"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Content Area -->
+        <Grid ColumnDefinitions="*,*" RowDefinitions="*,*" Margin="10" ColumnSpacing="15" RowSpacing="10">
+            <!-- Left: Logs -->
+            <Border Grid.Row="0" Grid.Column="0" Grid.RowSpan="2" Background="White" BorderThickness="1" BorderBrush="#CCCCCC">
+                <Grid RowDefinitions="Auto,*">
+                    <Border Grid.Row="0" Background="#1976D2" Padding="12">
+                        <TextBlock Text="📝 Server Logs" FontSize="13" FontWeight="Bold" Foreground="White"/>
+                    </Border>
+                    <TextBox Grid.Row="1" Text="{Binding Logs}" 
+                            AcceptsReturn="True" IsReadOnly="True" TextWrapping="Wrap"
+                            Background="#FFFFFF" Foreground="#1a1a1a" FontFamily="Menlo" FontSize="11" Padding="10"/>
+                </Grid>
+            </Border>
+
+            <!-- Top Right: Requests -->
+            <Border Grid.Row="0" Grid.Column="1" Background="White" BorderThickness="1" BorderBrush="#CCCCCC">
+                <Grid RowDefinitions="Auto,*">
+                    <Border Grid.Row="0" Background="#1976D2" Padding="12">
+                        <TextBlock Text="📊 Recent Requests (Filtered)" FontSize="13" FontWeight="Bold" Foreground="White"/>
+                    </Border>
+                    <ListBox Grid.Row="1" ItemsSource="{Binding FilteredRequestLogs}" 
+                            Background="#FFFFFF" Foreground="#1a1a1a" MinHeight="120">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="#F5F5F5" Margin="0,2" Padding="10" CornerRadius="2">
+                                    <StackPanel Spacing="3">
+                                        <StackPanel Orientation="Horizontal" Spacing="10">
+                                            <TextBlock Text="{Binding Method}" FontWeight="Bold" Foreground="#1976D2" FontSize="11" MinWidth="50"/>
+                                            <TextBlock Text="{Binding StatusCode}" Foreground="#4CAF50" FontWeight="Bold" FontSize="11"/>
+                                            <TextBlock Text="{Binding Duration, StringFormat='({0}ms)'}" Foreground="#666" FontSize="10"/>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding Timestamp, StringFormat='Time: {0:HH:mm:ss.fff}'}" FontSize="9" Foreground="#999"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
+
+            <!-- Bottom Right: Messages -->
+            <Border Grid.Row="1" Grid.Column="1" Background="White" BorderThickness="1" BorderBrush="#CCCCCC">
+                <Grid RowDefinitions="Auto,*">
+                    <Border Grid.Row="0" Background="#1976D2" Padding="12">
+                        <TextBlock Text="💾 Stored Messages" FontSize="13" FontWeight="Bold" Foreground="White"/>
+                    </Border>
+                    <ListBox Grid.Row="1" ItemsSource="{Binding StoredMessages}" 
+                            Background="#FFFFFF" Foreground="#1a1a1a" MinHeight="120">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="#E3F2FD" Margin="0,2" Padding="10" CornerRadius="2">
+                                    <StackPanel Spacing="3">
+                                        <TextBlock Text="{Binding Message}" Foreground="#1a1a1a" FontWeight="Bold" FontSize="11" TextWrapping="Wrap"/>
+                                        <StackPanel Orientation="Horizontal" Spacing="10">
+                                            <TextBlock Text="{Binding Id, StringFormat='ID: {0}'}" FontSize="8" Foreground="#999" TextTrimming="CharacterEllipsis" MaxWidth="200"/>
+                                            <TextBlock Text="{Binding CreatedAt, StringFormat='Time: {0:HH:mm:ss}'}" FontSize="9" Foreground="#666"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Footer Buttons -->
+        <StackPanel Orientation="Horizontal" Spacing="10" Margin="10" Background="#F0F0F0">
+            <Button Content="💾 SAVE LOGS" Command="{Binding SaveLogsCommand}" 
+                   Padding="12,8" Background="#2196F3" Foreground="White" FontWeight="Bold"/>
+            <Button Content="🗑 CLEAR LOGS" Command="{Binding ClearLogsCommand}" 
+                   Padding="12,8" Background="#FF9800" Foreground="White" FontWeight="Bold"/>
+        </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+
+</UserControl>
